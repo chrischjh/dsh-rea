@@ -24,7 +24,6 @@
     "client.js",
     "lib/*.js",
     "bin/launcher.mjs",
-    "bin/launcher.cmd",
     "cordis.patch.yml",
     "skills/reverse-engineer-anything/SKILL.md",
     "skills/reverse-engineer-anything/references/*.md",

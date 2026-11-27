@@ -90,6 +90,19 @@ unchanged is protocol-correct. The launcher never writes stdout; REA's stderr
 logs flow to the Host log. Signals forward, and REA treats stdin EOF as
 shutdown, so closing the row cleans up through REA's own owner.
 
+## The `!!js`-in-config trap (found live)
+
+The loader's `interpolate(fiber.ctx, config)` hook exists and evaluates
+`!!js` expressions with `with (ctx) { return eval(expr) }`, so `process` is
+reachable. In practice, however, an `!!js` `command` in the mcp-client row
+never reached the spawn: the row mounts and reports active, but no child
+process ever appears, with or without a supported Node. The decisive
+experiment — identical row, literal absolute `command` — registered all 263
+tools immediately. The shipped patch therefore uses only literal
+`command`/`args` (bootstraps embedded as `args` strings) and keeps `!!js` for
+the one position with proven behavior on this install: the `disabled`
+predicate.
+
 ## Bundle mechanics learned on the way
 
 - `install_bundle` validates the patch at install time — a plain YAML scalar

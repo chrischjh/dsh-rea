@@ -2,6 +2,13 @@
 
 ## 0.2.0
 
+- **Cross-machine MCP rows.** The loader does not interpolate `!!js` expressions
+  in this row's `config`, so a computed `command` never reached the spawn. The
+  patch now carries two literal-command rows — `dsh-rea-mcp` (macOS/Linux,
+  `/bin/sh -c` bootstrap) and `dsh-rea-mcp-windows` (`node -e` bootstrap) — each
+  disabled on the other platform. Both bootstraps locate the bundle launcher
+  under `~/.dsh/profiles` with no machine-specific paths, safe for the plugin
+  market.
 - `rea_status` is now a full self-check: it runs REA's own `rea mcp doctor`
   (adapter startup, protocol, tool/prompt inventory, one real request) next to
   `rea doctor`, reports skill-lock drift, and only reads healthy when every

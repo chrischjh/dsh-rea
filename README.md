@@ -13,7 +13,7 @@ not a source-repository tool; ordinary source analysis needs no REA.
 
 | Contribution | Row | Notes |
 |---|---|---|
-| `mcp__rea__*` tools (~263) | `dsh-rea-mcp` | full MCP catalog bridged through `@deepseek-ai/dsh-mcp-client` |
+| `mcp__rea__*` tools (~263) | `dsh-rea-mcp` (macOS/Linux), `dsh-rea-mcp-windows` | full MCP catalog bridged through `@deepseek-ai/dsh-mcp-client`; each row is disabled on the other platform, so `serverName: rea` is claimed exactly once |
 | `reverse-engineer-anything` skill | `dsh-rea` | vendored verbatim from `rea-agents@6.10.1`, pinned by `skills.lock.json` |
 | workflow prompt section | `dsh-rea` | "shipped artifact ⇒ skill + tools, not recall" |
 | `rea_status` tool | `dsh-rea` | self-check: skill + lock drift, bridged tools, launcher runtime plan, `rea doctor` providers, REA's own `rea mcp doctor` adapter check, duplicate registrations |
@@ -35,12 +35,18 @@ the prompt guidance and the readiness report, and no MCP tools or process.
   and session tools work without one. This bundle installs no engine and no other
   software — REA's own rule, and ours.
 
-### Why the launcher exists
+### Why a bootstrap and a launcher
 
-DSH spawns the MCP row with whatever environment the app was launched with, and
-`node` on `PATH` is frequently older than REA accepts (on the reference machine:
-Homebrew 24.21.0 versus REA's 24.22.1 floor). So the row starts
-`bin/launcher.mjs`, which:
+The patch contains **no machine-specific paths** (it ships to the plugin
+market), and the loader only applies `!!js` expressions to row *metadata* — not
+to this row's `config` — so `command` must be a literal that works on any
+machine. No such literal exists (`/usr/bin/env` is POSIX-only; `node` resolves
+from a PATH a Finder-launched macOS app does not have), which is why the two
+platform rows exist. On macOS/Linux the row runs `/bin/sh -c` with a bootstrap
+that finds any Node ≥ 18 (PATH, Homebrew, /usr/local, /usr/bin, nvm) and the
+bundle's own launcher under `~/.dsh/profiles/*/node_modules/dsh-rea/bin/`; on
+Windows the row runs `node -e` with a JS bootstrap doing the same search under
+`%USERPROFILE%\.dsh\profiles`. The bootstrap then runs `bin/launcher.mjs`, which:
 
 1. runs on **any** Node ≥ 18 (it only does filesystem and process work),
 2. finds a release REA accepts — `REA_NODE`, then `PATH`, then Homebrew kegs,
@@ -56,9 +62,10 @@ protocol-correct; the launcher writes nothing to stdout itself.
 
 ## Configuration
 
-The row environment is the whole knob panel; add keys to the `dsh-rea-mcp` row
-in `$DSH_HOME/cordis.patch.yml` (a later layer replaces `config` wholesale, so
-restate every field you keep).
+The row environment is the whole knob panel; add keys to the `env` of the
+**active platform row** (`dsh-rea-mcp` on macOS/Linux, `dsh-rea-mcp-windows` on
+Windows) in `$DSH_HOME/cordis.patch.yml` (a later layer replaces `config`
+wholesale, so restate every field you keep).
 
 | Variable | Effect |
 |---|---|
@@ -113,6 +120,15 @@ DSH asks for an explicit user action before that. The fixes it prints are the
 ones a human should take — install a supported Node, install REA, remove a
 duplicate row, restart the row in Plugins.
 
+### About the two MCP rows
+
+`dsh-rea-mcp` and `dsh-rea-mcp-windows` carry the identical connection for the
+two platforms; the `disabled: !!js process.platform …` predicate keeps exactly
+one active per machine. They are separate rows so the platform choice survives
+without machine-specific paths in a market-distributed patch. Non-default
+`DSH_HOME` locations are not searched by the bootstrap: add `REA_ENTRY` to the
+active row's env in that case.
+
 ### Do not also run `rea setup --client dsh`
 
 REA's setup writes its own `rea-mcp` row into `$DSH_HOME/cordis.patch.yml` with
@@ -156,6 +172,7 @@ tests/                node --test suites
 
 ```bash
 node --test tests/*.test.js     # 36 tests, no network, no REA required
+/bin/sh -c 'exec "$(command -v node || echo /opt/homebrew/bin/node)" bin/launcher.mjs --check'  # the POSIX row's bootstrap, verbatim
 npm pack --dry-run              # tarball contents
 node bin/launcher.mjs --check   # the launcher's plan as JSON
 ```
