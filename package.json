@@ -56,7 +56,7 @@
     "test": "node --test tests/"
   },
   "bin": {
-    "dsh-rea-launcher": "./bin/launcher.mjs"
+    "dsh-rea-launcher": "bin/launcher.mjs"
   },
   "repository": {
     "type": "git",
