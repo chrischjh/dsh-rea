@@ -1,0 +1,43 @@
+# dsh-rea bundle patch — two independently switchable rows:
+#
+#   dsh-rea      this bundle's Host half: the bundled reverse-engineer-anything
+#                skill, the REA workflow prompt section, and the read-only
+#                `rea_status` readiness tool. No network, no target execution.
+#
+#   dsh-rea-mcp  @deepseek-ai/dsh-mcp-client bridging REA's stdio MCP server.
+#                It starts `bin/launcher.mjs`, which re-executes REA under a
+#                Node.js release REA supports (^22.23.4 || ^24.22.1 || >=26.12.1)
+#                even when the Node on PATH is older, and otherwise prints the
+#                exact reason to stderr instead of failing silently.
+#
+# `command` and `PATH` are Loader expressions (note the double quotes: a plain
+# scalar may not contain `: `, and the ternaries do). They have to name the
+# profile's own copy of this package and the platform's launcher entry
+# (executable bit for POSIX, .cmd wrapper for Windows). `failOnStartupError:
+# false` keeps the bundle loadable when Node or REA is not ready yet; the tools
+# are then absent and `rea_status` reports what to fix.
+#
+# Since REA ships ~263 MCP tools (~70 KB of schemas), a session that does not
+# need every family can trim the advertised catalog by adding
+# REA_MCP_TOOL_FAMILIES to this env (values are REA tool-family ids, e.g.
+# "direct,session,javascript-runtime,application").
+- insert:
+    - id: dsh-rea
+      name: 'dsh-rea'
+      config: {}
+    - id: dsh-rea-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: rea
+        transport: stdio
+        command: "!!js (process.env.DSH_PROFILE_DIR || '') + '/node_modules/dsh-rea/bin/' + (process.platform === 'win32' ? 'launcher.cmd' : 'launcher.mjs')"
+        env:
+          # Finder-launched apps inherit a minimal PATH, so the launcher itself
+          # (and npx, when REA must be downloaded) needs the usual install dirs.
+          # An explicit REA_NODE here overrides the launcher's own discovery.
+          PATH: "!!js [(process.env.PATH || ''), '/opt/homebrew/bin', '/usr/local/bin', ((process.env.DSH_HOME || '') + '/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin')].filter(Boolean).join(process.platform === 'win32' ? ';' : ':')"
+        # REA's own registration uses 450000 ms: a default 330-second Ghidra
+        # startup plus 120 seconds of operation headroom.
+        toolCallTimeoutMs: 450000
+        startupTimeoutMs: 30000
+        failOnStartupError: false

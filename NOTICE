@@ -1,0 +1,16 @@
+dsh-rea bundles material from REA (https://github.com/morluto/rea).
+
+Vendored skill: skills/reverse-engineer-anything/
+  Source:   npm package rea-agents@6.10.1, directory skills/reverse-engineer-anything/
+  Upstream: morluto/rea, file .agents/skills/reverse-engineer-anything/ (published copy in the npm tarball)
+  License:  MIT (Copyright (c) REA contributors)
+  Pinned by: skills.lock.json (sha256 per file); refresh with scripts/sync-skill.mjs
+  Modified: no. DeepSeek Harness guidance is appended at registration time
+            (lib/skills.js), never written into the vendored files.
+
+REA also publishes DISCLAIMER.md and THIRD_PARTY_NOTICES.md for its own
+distribution. This bundle redistributes only the skill text above and links to
+REA for everything else; no REA code, bridge, native artifact, or third-party
+analysis tool is included here.
+
+dsh-rea itself is MIT licensed; see LICENSE.

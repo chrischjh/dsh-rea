@@ -1,0 +1,16 @@
+{
+  "package": "rea-agents",
+  "version": "6.10.1",
+  "skill": "reverse-engineer-anything",
+  "files": {
+    "SKILL.md": "679b545b31730bfc0f91ebdcb4c5d519c8368ec366eb27b852b65e17635124e6",
+    "references/android-applications.md": "4fe894d463daaf9175192633186160fc50fb6718b5cc8186bf853377a9f72e7f",
+    "references/connection-and-recovery.md": "b5654bf13171b6fbe0dadaeccb48764de504ea560b3c8d55cf6831838c0fa776",
+    "references/desktop-build.md": "7e0b1ab7ff7372d39681bc88e924b4afbabd95091d13aba72928f55668a82b17",
+    "references/environments.md": "1be68bc9b15e5ace9b731a64125b64eb457ab0276c7961a41b6fa1240d179007",
+    "references/evidence-workflows.md": "ea6eaf1d11bb6d663503017aabc18e4c82b9f1f0277c35fc41ca63dda26ae602",
+    "references/javascript-applications.md": "2e264fbbb39030affa692553e603f6a28bee0cc822456ebfded836936615fb0c",
+    "references/native-and-artifacts.md": "e68e645a6ce67f5d3379655d4afb2a283058929e0df3855e1a9a0f9948241890",
+    "references/runtime-observation.md": "ff7ecd3d76c264e641804e025f6ec35d1cfe8b8aba006b226061ed71842a3c12"
+  }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="dsh-rea">
+  <!-- REA for DeepSeek Harness: recovery chevrons in REA's brand cyan with its
+       dark outline, and the orange arrow that points from artifact to source. -->
+  <g stroke="#0b1b2b" stroke-width="4.6" stroke-linejoin="miter" fill="none">
+    <path d="M13 10 7 18 13 26"/>
+    <path d="M23 10 29 18 23 26"/>
+  </g>
+  <g stroke="#29b6f6" stroke-width="3" stroke-linejoin="miter" fill="none">
+    <path d="M13 10 7 18 13 26"/>
+    <path d="M23 10 29 18 23 26"/>
+  </g>
+  <g stroke="#ff7a19" stroke-width="2.4" stroke-linecap="square" fill="none">
+    <path d="M15.5 18h4.6"/>
+    <path d="M18.2 15.6 20.6 18 18.2 20.4"/>
+  </g>
+</svg>

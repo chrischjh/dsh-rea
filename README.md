@@ -1,0 +1,141 @@
+# dsh-rea
+
+REA — *Reverse Engineer Anything* — for DeepSeek Harness. This bundle bridges
+[REA's](https://github.com/morluto/rea) stdio MCP server into DSH, ships its
+`reverse-engineer-anything` skill, and adds a read-only readiness check.
+
+REA answers questions about **shipped artifacts** — a native binary, an
+Electron/JavaScript bundle, a .NET assembly, an APK, firmware, a recorded web
+session — by inspecting them locally and returning code plus evidence. It is
+not a source-repository tool; ordinary source analysis needs no REA.
+
+## What it adds
+
+| Contribution | Row | Notes |
+|---|---|---|
+| `mcp__rea__*` tools (~263) | `dsh-rea-mcp` | full MCP catalog bridged through `@deepseek-ai/dsh-mcp-client` |
+| `reverse-engineer-anything` skill | `dsh-rea` | vendored verbatim from `rea-agents@6.10.1`, pinned by `skills.lock.json` |
+| workflow prompt section | `dsh-rea` | "shipped artifact ⇒ skill + tools, not recall" |
+| `rea_status` tool | `dsh-rea` | read-only readiness: skill, tools, runtime, providers, collisions |
+| detail-page panel + `/rea/status` | `dsh-rea` | same report behind a button in **Plugins → dsh-rea** |
+
+The two rows switch independently: disabling `dsh-rea-mcp` keeps the skill,
+the prompt guidance and the readiness report, and no MCP tools or process.
+
+## Requirements
+
+- **REA**, installed globally or cached by npx:
+  `npm install -g rea-agents@6.10.1` (or run `npx rea-agents@6.10.1 --version` once).
+- **Node.js 22.23.4+, 24.22.1+ or 26.12.1+** for REA itself. This is REA's own
+  floor; DSH's embedded Node (24.21.0 in DSH 0.2.2-rc.5) is *below* it, and so is
+  any older `node` on `PATH`.
+- A **deep-analysis provider** only for native pseudocode: an existing Hopper,
+  Ghidra, IDA or Kuna installation. Static JavaScript/.NET, artifact, application
+  and session tools work without one. This bundle installs no engine and no other
+  software — REA's own rule, and ours.
+
+### Why the launcher exists
+
+DSH spawns the MCP row with whatever environment the app was launched with, and
+`node` on `PATH` is frequently older than REA accepts (on the reference machine:
+Homebrew 24.21.0 versus REA's 24.22.1 floor). So the row starts
+`bin/launcher.mjs`, which:
+
+1. runs on **any** Node ≥ 18 (it only does filesystem and process work),
+2. finds a release REA accepts — `REA_NODE`, then `PATH`, then Homebrew kegs,
+   nvm/fnm/volta/asdf roots, DSH's own portable runtimes, and the standard
+   installer directories,
+3. finds a `rea-agents` install — `REA_ENTRY`, the selected Node's prefix,
+   global npm/bun/pnpm roots, then the npx cache,
+4. `exec`s `<node> <rea.mjs> mcp` and proxies stdio byte-for-byte,
+5. prints the exact stop reason to stderr when either step fails.
+
+MCP over stdio is newline-delimited JSON, so a transparent proxy is
+protocol-correct; the launcher writes nothing to stdout itself.
+
+## Configuration
+
+The row environment is the whole knob panel; add keys to the `dsh-rea-mcp` row
+in `$DSH_HOME/cordis.patch.yml` (a later layer replaces `config` wholesale, so
+restate every field you keep).
+
+| Variable | Effect |
+|---|---|
+| `REA_NODE` | Absolute Node.js executable to use. An unsupported choice is reported, not silently replaced. |
+| `REA_ENTRY` | Absolute `<rea-agents>/scripts/rea.mjs`; overrides discovery. |
+| `REA_MCP_TOOL_FAMILIES` | Advertise fewer tool families, e.g. `direct,session,javascript-runtime,application`. Trims ~70 KB of schemas from every request. |
+| `REA_MCP_TOOL_CATALOG_PROFILE` | `full` (default) or `hot-cold`. Keep `full` on DSH 0.2.x: REA documents that a tool discovered after `tools/list` refresh was not offered on the next model request on this harness generation. |
+| `REA_LOG_LEVEL` | REA's stderr verbosity (forwarded to the Host log). |
+
+Defaults set by the patch: `toolCallTimeoutMs: 450000` (REA's own 330-second
+Ghidra startup plus 120 seconds of headroom), `startupTimeoutMs: 30000`,
+`failOnStartupError: false`.
+
+## Checking readiness
+
+Ask the agent to call `rea_status`, or open **Plugins → dsh-rea → REA readiness**
+and press *Run check*. Both report the same facts: registered `mcp__rea__*`
+tools, selected Node and REA install, `rea doctor` catalog counts and provider
+availability, and a duplicate `rea` registration if `rea setup --client dsh`
+wrote one.
+
+### `rea_status` is not a repair
+
+The report is read-only by design: repairing an MCP row mutates the profile, and
+DSH asks for an explicit user action before that. The fixes it prints are the
+ones a human should take — install a supported Node, install REA, remove a
+duplicate row, restart the row in Plugins.
+
+### Do not also run `rea setup --client dsh`
+
+REA's setup writes its own `rea-mcp` row into `$DSH_HOME/cordis.patch.yml` with
+`serverName: rea`. Two rows cannot own one server name: the later one fails to
+load. Use this bundle *or* REA's setup, not both. `rea_status` reports the
+collision with the offending row id and path.
+
+## Limits
+
+- The tool catalog is large by nature. Narrow it with `REA_MCP_TOOL_FAMILIES`
+  when a session does not need every family.
+- Native analysis inherits every REA provider constraint (licensing, startup
+  time, platform support). See REA's
+  [supported targets](https://github.com/morluto/rea/blob/main/docs/reference/supported-targets.md).
+- Tool results carry target content. REA marks untrusted results and its server
+  instructions repeat the rule; DSH shows the same text unchanged.
+- The skill is a pinned copy. A newer `rea-agents` may describe capabilities this
+  copy does not; run `node scripts/sync-skill.mjs <rea-agents>` to refresh it.
+
+## Layout
+
+```
+index.js              Host: skills, prompt section, rea_status, /rea/status
+client.js             Plugins detail-page section (zh/en)
+lib/discovery.js      Node + REA install discovery, launcher plan
+lib/install-paths.js  per-platform install locations
+lib/skills.js         vendored skill registration + DSH addendum
+lib/status.js         readiness collection and rendering
+lib/registration-scan.js  duplicate `serverName: rea` detection
+lib/tool.js           rea_status definition and output schema
+lib/doctor.js         `rea doctor --json` run + projection
+lib/registration-scan.js  duplicate `serverName: rea` detection
+skills/               vendored reverse-engineer-anything (byte-identical)
+skills.lock.json      sha256 of every vendored file + upstream version
+scripts/sync-skill.mjs  re-vendor from an installed rea-agents
+docs/rea-research.md  research findings and design rationale
+tests/                node --test suites
+```
+
+## Development
+
+```bash
+node --test tests/*.test.js     # 24 tests, no network, no REA required
+npm pack --dry-run              # tarball contents
+node bin/launcher.mjs --check   # the launcher's plan as JSON
+```
+
+## License
+
+MIT. `skills/reverse-engineer-anything/` is vendored from `rea-agents@6.10.1`
+(MIT); see [NOTICE](NOTICE). REA is a separate project — see its
+[disclaimer](https://github.com/morluto/rea/blob/main/DISCLAIMER.md) before
+analyzing software you do not own or are not authorized to examine.

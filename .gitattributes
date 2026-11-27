@@ -1,0 +1,4 @@
+# Normalize line endings: the skill lock hashes bytes, and CRLF rewrites on
+# Windows checkouts would break every hash.
+* text=auto eol=lf
+*.png binary

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-rea",
+    "description": "把 REA（Reverse Engineer Anything）接入 DeepSeek Harness：rea MCP 服务器经支持版本 Node 启动器桥接、内置 reverse-engineer-anything skill，以及只读的就绪检查。新增约 263 个 mcp__rea__* 工具（原生二进制、Electron/JavaScript、.NET、Android、固件、运行时证据），一个 skill 目录项与一段提示词。原生伪代码需要 provider（Hopper、Ghidra、IDA 或 Kuna）；静态 JavaScript、.NET 与制品分析无需 provider。启动器即使在 PATH 上的 Node 较旧，也会用 22.23.4+/24.22.1+/26.12.1+ 重新执行 REA；rea_status 会给出确切的停止原因，而不是静默失败。禁用 dsh-rea-mcp 行可只保留 skill 与提示词。"
+  }
+}

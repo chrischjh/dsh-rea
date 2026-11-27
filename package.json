@@ -1,0 +1,62 @@
+{
+  "name": "dsh-rea",
+  "version": "0.1.0",
+  "description": "REA (Reverse Engineer Anything) for DeepSeek Harness: the rea MCP server through a supported-Node launcher, the bundled reverse-engineer-anything skill, and a read-only readiness check.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "rea",
+    "reverse-engineering",
+    "mcp"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./launcher": "./bin/launcher.mjs",
+    "./skills/*": "./skills/reverse-engineer-anything/*"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.js",
+    "bin/launcher.mjs",
+    "bin/launcher.cmd",
+    "cordis.patch.yml",
+    "skills/reverse-engineer-anything/SKILL.md",
+    "skills/reverse-engineer-anything/references/*.md",
+    "scripts/sync-skill.mjs",
+    "skills.lock.json",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "NOTICE",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.0-rc.2 <0.3.0",
+      "node": ">=18.17.0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "bin": {
+    "dsh-rea-launcher": "./bin/launcher.mjs"
+  }
+}
