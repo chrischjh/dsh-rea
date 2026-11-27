@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Publish as `@chrischjh/dsh-rea` (`dsh-rea` is taken on npm): the bundle row and both platform bootstraps resolve the scoped install path (`node_modules/@chrischjh/dsh-rea` and legacy `node_modules/dsh-rea`).
+
 ## 0.2.0
 
 - **Cross-machine MCP rows.** The loader does not interpolate `!!js` expressions

@@ -34,7 +34,7 @@
 # <rea-agents>/scripts/rea.mjs) override the launcher's own discovery.
 - insert:
     - id: dsh-rea
-      name: 'dsh-rea'
+      name: '@chrischjh/dsh-rea'
       config: {}
     - id: dsh-rea-mcp
       name: '@deepseek-ai/dsh-mcp-client'
@@ -46,7 +46,7 @@
         args:
           - -c
           - |-
-            L=$(ls -td "$HOME"/.dsh/profiles/*/node_modules/dsh-rea/bin/launcher.mjs 2>/dev/null | head -n 1)
+            L=$(ls -td "$HOME"/.dsh/profiles/*/node_modules/dsh-rea/bin/launcher.mjs "$HOME"/.dsh/profiles/*/node_modules/@*\/dsh-rea/bin/launcher.mjs 2>/dev/null | head -n 1)
             if [ -z "$L" ]; then
               echo "[dsh-rea] bin/launcher.mjs not found under ~/.dsh/profiles; install or repair the dsh-rea bundle first." >&2
               exit 1
@@ -78,8 +78,13 @@
               let profiles = [];
               try { profiles = fs.readdirSync(root); } catch {}
               for (const profile of profiles) {
-                const file = path.join(root, profile, "node_modules", "dsh-rea", "bin", "launcher.mjs");
-                try { if (fs.statSync(file).isFile()) found.push(file); } catch {}
+                const modules = path.join(root, profile, "node_modules");
+                for (const file of [
+                  path.join(modules, "dsh-rea", "bin", "launcher.mjs"),
+                  path.join(modules, "@chrischjh", "dsh-rea", "bin", "launcher.mjs"),
+                ]) {
+                  try { if (fs.statSync(file).isFile()) found.push(file); } catch {}
+                }
               }
             }
             if (found.length === 0) {
