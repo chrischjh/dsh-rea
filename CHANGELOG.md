@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2
+
+- Fix cold-start composition dropping every row of the bundle (detail page then
+  showed all components disabled and no tool or skill was registered): the
+  `disabled: !!js process.platform …` predicates could throw in the cold-start
+  evaluation context. Both predicates are now guarded IIFEs that fall back to
+  safe defaults (same pattern as this profile's own codegraph guard).
+
 ## 0.2.1
 
 - Publish as `@chrischjh/dsh-rea` (`dsh-rea` is taken on npm): the bundle row and both platform bootstraps resolve the scoped install path (`node_modules/@chrischjh/dsh-rea` and legacy `node_modules/dsh-rea`).

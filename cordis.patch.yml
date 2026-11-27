@@ -9,9 +9,12 @@
 #                        server on macOS/Linux.
 #   dsh-rea-mcp-windows  the same on Windows.
 #
-# Why two MCP rows: the loader only interpolates `!!js` expressions reliably in
-# row metadata (the `disabled` predicate), not in this row's `config` — a
-# literal `command` is the configuration that demonstrably reaches the spawn.
+# Why two MCP rows: the loader only applies `!!js` expressions reliably in row
+# metadata (the `disabled` predicate), not in this row's `config` — a literal
+# `command` is the configuration that demonstrably reaches the spawn. The
+# predicates are written as guarded IIFEs (same pattern this profile already
+# uses): a bare `process.platform` comparison can throw in the cold-start
+# composition context, which silently drops every row of the bundle.
 # A literal command that works everywhere does not exist (/usr/bin/env is
 # POSIX-only; `node` on PATH is Windows-only because Finder-launched macOS apps
 # inherit /usr/bin:/bin:...), so each platform gets its own row and the other
@@ -38,7 +41,10 @@
       config: {}
     - id: dsh-rea-mcp
       name: '@deepseek-ai/dsh-mcp-client'
-      disabled: !!js process.platform === 'win32'
+      disabled: !!js |-
+        (function () {
+          try { return process.platform === 'win32'; } catch (error) { return false; }
+        })()
       config:
         serverName: rea
         transport: stdio
@@ -63,7 +69,10 @@
         failOnStartupError: false
     - id: dsh-rea-mcp-windows
       name: '@deepseek-ai/dsh-mcp-client'
-      disabled: !!js process.platform !== 'win32'
+      disabled: !!js |-
+        (function () {
+          try { return process.platform !== 'win32'; } catch (error) { return true; }
+        })()
       config:
         serverName: rea
         transport: stdio
