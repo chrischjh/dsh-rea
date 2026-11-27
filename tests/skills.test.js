@@ -2,15 +2,16 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { addendumFor, readSkill, registrationFor, skillLockDrift } from '../lib/skills.js'
 
-const ROOT = new URL('../skills', import.meta.url)
-const SKILL_DIR = new URL('../skills/reverse-engineer-anything', import.meta.url)
-const LOCK = new URL('../skills.lock.json', import.meta.url)
+const ROOT = fileURLToPath(new URL('../skills', import.meta.url))
+const SKILL_DIR = fileURLToPath(new URL('../skills/reverse-engineer-anything', import.meta.url))
+const LOCK = fileURLToPath(new URL('../skills.lock.json', import.meta.url))
 
 test('reads the vendored REA skill frontmatter', () => {
-  const skill = readSkill(SKILL_DIR.pathname)
+  const skill = readSkill(SKILL_DIR)
   assert.equal(skill.name, 'reverse-engineer-anything')
   assert.equal(typeof skill.description, 'string')
   assert.equal(skill.description.length > 40, true)
@@ -19,12 +20,12 @@ test('reads the vendored REA skill frontmatter', () => {
 })
 
 test('appends DeepSeek Harness guidance without touching the vendored body', () => {
-  const skill = readSkill(SKILL_DIR.pathname)
+  const skill = readSkill(SKILL_DIR)
   const registration = registrationFor(skill)
   assert.equal(registration.content, `${skill.body.trimEnd()}${addendumFor(skill)}`)
   assert.equal(registration.name, 'reverse-engineer-anything')
   assert.equal(registration.provider, 'dsh-rea')
-  assert.deepEqual(registration.resourceBase, { kind: 'directory', path: SKILL_DIR.pathname })
+  assert.deepEqual(registration.resourceBase, { kind: 'directory', path: SKILL_DIR })
   assert.match(registration.content, /## In DeepSeek Harness \(dsh-rea bundle\)/)
   assert.match(registration.content, /mcp__rea__<tool>/)
   assert.match(registration.content, /do not run `rea setup --client dsh`/)
@@ -32,7 +33,7 @@ test('appends DeepSeek Harness guidance without touching the vendored body', () 
 })
 
 test('the vendored files still match skills.lock.json', () => {
-  assert.equal(skillLockDrift(ROOT.pathname, LOCK.pathname), undefined)
+  assert.equal(skillLockDrift(ROOT, LOCK), undefined)
 })
 
 test('reports drifted vendored files instead of failing silently', () => {
