@@ -9,6 +9,16 @@ Electron/JavaScript bundle, a .NET assembly, an APK, firmware, a recorded web
 session — by inspecting them locally and returning code plus evidence. It is
 not a source-repository tool; ordinary source analysis needs no REA.
 
+## Install
+
+In DeepSeek Harness: **设置 → 插件 → 安装**，填入 npm 包名（发布后可用
+`@<scope>/dsh-rea` 或 GitHub spec `github:<owner>/dsh-rea`），或直接选择本地
+目录。安装会写入两个补丁行：本包 + `@deepseek-ai/dsh-mcp-client` 桥接行；
+重启 DSH 后 `mcp__rea__*` 工具出现在每个会话里。
+
+市场发布要求、CI 与发布流程见 [CHANGELOG](CHANGELOG.md) 与
+`.github/workflows/`。
+
 ## What it adds
 
 | Contribution | Row | Notes |

@@ -1,0 +1,12 @@
+# awesome-dsh-plugin 目录条目草稿：发布 GitHub 仓库后，按
+# data/plugins/<owner>__<repo>.yml 提交 PR（仓库需已存在满 1 天）。
+# 把 <owner>/<repo> 与 npm 包名换成最终值。
+name: dsh-rea
+repo: <owner>/<repo>
+npm: "@<scope>/dsh-rea"
+description: >-
+  REA (Reverse Engineer Anything) for DeepSeek Harness: the rea MCP server
+  through a supported-Node launcher, the bundled reverse-engineer-anything
+  skill, a read-only readiness self-check (REA's own mcp doctor), and an
+  update check that judges the latest REA against the bundle's contract.
+topics: [dsh-plugin, reverse-engineering, mcp, rea, binary-analysis]

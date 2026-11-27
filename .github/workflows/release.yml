@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: node --test tests/
+      - run: npm pack
+      # 2FA: publish with a granular automation token (NPM_TOKEN secret), not
+      # an interactive web-auth flow; a just-published release may need a
+      # minimumReleaseAge exclusion on the consumer side.
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dsh-rea-*.tgz
+          generate_release_notes: true
