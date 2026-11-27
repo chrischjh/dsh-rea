@@ -16,8 +16,9 @@ not a source-repository tool; ordinary source analysis needs no REA.
 | `mcp__rea__*` tools (~263) | `dsh-rea-mcp` | full MCP catalog bridged through `@deepseek-ai/dsh-mcp-client` |
 | `reverse-engineer-anything` skill | `dsh-rea` | vendored verbatim from `rea-agents@6.10.1`, pinned by `skills.lock.json` |
 | workflow prompt section | `dsh-rea` | "shipped artifact ⇒ skill + tools, not recall" |
-| `rea_status` tool | `dsh-rea` | read-only readiness: skill, tools, runtime, providers, collisions |
-| detail-page panel + `/rea/status` | `dsh-rea` | same report behind a button in **Plugins → dsh-rea** |
+| `rea_status` tool | `dsh-rea` | self-check: skill + lock drift, bridged tools, launcher runtime plan, `rea doctor` providers, REA's own `rea mcp doctor` adapter check, duplicate registrations |
+| `rea_update_check` tool | `dsh-rea` | latest published REA vs this bundle's contract, with a `compatible` / `incompatible` / `unknown` verdict |
+| detail-page panel | `dsh-rea` | both reports behind buttons in **Plugins → dsh-rea** (`/rea/status`, `/rea/update-check`) |
 
 The two rows switch independently: disabling `dsh-rea-mcp` keeps the skill,
 the prompt guidance and the readiness report, and no MCP tools or process.
@@ -71,13 +72,39 @@ Defaults set by the patch: `toolCallTimeoutMs: 450000` (REA's own 330-second
 Ghidra startup plus 120 seconds of headroom), `startupTimeoutMs: 30000`,
 `failOnStartupError: false`.
 
-## Checking readiness
+## Self-check (`rea_status`)
 
-Ask the agent to call `rea_status`, or open **Plugins → dsh-rea → REA readiness**
-and press *Run check*. Both report the same facts: registered `mcp__rea__*`
-tools, selected Node and REA install, `rea doctor` catalog counts and provider
-availability, and a duplicate `rea` registration if `rea setup --client dsh`
-wrote one.
+Ask the agent to call `rea_status`, or open **Plugins → dsh-rea → REA self-check
+& updates** and press *Run self-check*. Both report the same facts:
+
+- whether the `reverse-engineer-anything` skill is registered, discovery
+  completed, and the vendored files still match `skills.lock.json`;
+- how many `mcp__rea__*` tools DSH currently has registered;
+- the Node release and REA install the launcher would use;
+- **is the MCP server actually running**: REA's own `rea mcp doctor` — adapter
+  startup, protocol, tool/prompt inventory against the build-time catalog, and
+  one real target-free request — plus `rea doctor` for providers and catalog;
+- a duplicate `rea` registration if `rea setup --client dsh` wrote one.
+
+Healthy means every one of those facts is good, not just that files exist.
+
+## Update and compatibility check (`rea_update_check`)
+
+*Check updates* fetches the `latest` manifest from registry.npmjs.org (one small
+request; no download, no install) and judges it against this bundle's contract:
+
+1. **Node requirement** — the release's `engines.node` range is evaluated
+   against every Node release found on this machine (a newer REA may accept
+   releases the installed one rejects);
+2. **skill pin** — the vendored skill's pinned release vs the latest; stale is
+   an advisory with the exact `scripts/sync-skill.mjs` command, not a blocker;
+3. **installed vs latest** — update available or current.
+
+The verdict is `compatible`, `incompatible` (only for real blockers, such as a
+Node requirement nothing here satisfies), or `unknown` — used when the registry
+is unreachable or a range clause cannot be evaluated. Facts that cannot be
+verified without downloading the release (entry path, doctor subcommands) are
+stated as assumptions to re-verify with `rea_status`, never silently assumed.
 
 ### `rea_status` is not a repair
 
@@ -128,7 +155,7 @@ tests/                node --test suites
 ## Development
 
 ```bash
-node --test tests/*.test.js     # 24 tests, no network, no REA required
+node --test tests/*.test.js     # 36 tests, no network, no REA required
 npm pack --dry-run              # tarball contents
 node bin/launcher.mjs --check   # the launcher's plan as JSON
 ```

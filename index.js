@@ -1,39 +1,53 @@
 /**
  * dsh-rea — REA (Reverse Engineer Anything) for DeepSeek Harness.
  *
- * This Host half owns three contributions; the MCP connection is a separate
+ * This Host half owns four contributions; the MCP connection is a separate
  * patch row so it can be switched off without losing them:
  *
  *   1. the vendored `reverse-engineer-anything` skill, registered on ctx.skills;
  *   2. one short system-prompt section pointing shipped-artifact work at that
  *      skill and the `mcp__rea__*` tools;
- *   3. a read-only `rea_status` tool plus a same-origin `/rea/status` route for
- *      the detail page — both report the launcher's runtime choice, REA's own
- *      doctor output, registered tools, and duplicate registrations.
+ *   3. `rea_status` (self-check): skill registration + lock drift, bridged-tool
+ *      count, launcher runtime plan, `rea doctor` providers, REA's own
+ *      `rea mcp doctor` adapter check, duplicate registrations;
+ *   4. `rea_update_check`: latest published REA vs this bundle's contract —
+ *      engines.node satisfiability, skill pin currency, installed version —
+ *      with `compatible` / `incompatible` / `unknown` verdicts.
+ *
+ * Both tools are read-only; the detail page exposes them through the
+ * same-origin /rea/status and /rea/update-check routes.
  */
 
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { STATUS_ROUTE, STATUS_TOOL_NAME } from './lib/constants.js'
+import { STATUS_ROUTE, STATUS_TOOL_NAME, UPDATE_ROUTE, UPDATE_TOOL_NAME } from './lib/constants.js'
 import { SECTION_NAME, SECTION_ORDER, SECTION_TEXT } from './lib/prompt.js'
 import { registerSkillsEffect } from './lib/skills.js'
-import { createStatusRoute } from './lib/route.js'
+import { createStatusRoute, createUpdateRoute } from './lib/route.js'
 import { createStatusTool } from './lib/tool.js'
+import { createUpdateTool } from './lib/tool.js'
 
 export const name = 'dsh-rea'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
-export function apply(ctx, config = {}) {
+export function apply(ctx, rowConfig = {}) {
   const log = (message) => {
     const logger = ctx.logger
     if (logger !== undefined && typeof logger.warn === 'function') logger.warn(`dsh-rea: ${message}`)
   }
+  // The readiness/update tools need the vendored skill's location to check lock
+  // drift and the pin; the row config may override either.
+  const config = {
+    ...rowConfig,
+    skillRoot: rowConfig.skillRoot ?? join(here, 'skills'),
+    skillLockPath: rowConfig.skillLockPath ?? join(here, 'skills.lock.json'),
+  }
 
   const skillsEffect = registerSkillsEffect(ctx, {
-    root: join(here, 'skills'),
-    lockPath: join(here, 'skills.lock.json'),
+    root: config.skillRoot,
+    lockPath: config.skillLockPath,
     log,
   })
   if (skillsEffect === undefined) log('ctx.skills is unavailable; the bundled REA skill was not registered')
@@ -50,25 +64,27 @@ export function apply(ctx, config = {}) {
   const tools = ctx.get('tools')
   if (tools !== undefined && typeof tools.register === 'function') {
     ctx.effect(() => tools.register(createStatusTool(ctx, config)), 'dsh-rea status tool')
+    ctx.effect(() => tools.register(createUpdateTool(ctx, config)), 'dsh-rea update-check tool')
   } else {
-    log('ctx.tools is unavailable; the rea_status tool was not registered')
+    log('ctx.tools is unavailable; the rea_status and rea_update_check tools were not registered')
   }
 
   // The web server belongs to the preset composition, which mounts after bundle
   // rows, so ctx.get('webServer') is routinely undefined at startup.
-  const registerRoute = (scoped) => {
+  const registerRoutes = (scoped) => {
     const webServer = scoped.get('webServer')
     if (webServer === undefined || typeof webServer.register !== 'function') {
-      log(`ctx.webServer is unavailable; ${STATUS_ROUTE} was not registered`)
+      log(`ctx.webServer is unavailable; ${STATUS_ROUTE} and ${UPDATE_ROUTE} were not registered`)
       return
     }
     scoped.effect(() => webServer.register(createStatusRoute(scoped, config, log)), 'dsh-rea status route')
+    scoped.effect(() => webServer.register(createUpdateRoute(scoped, config, log)), 'dsh-rea update route')
   }
   if (typeof ctx.inject === 'function') {
-    ctx.inject(['webServer'], (scoped) => registerRoute(scoped !== null && typeof scoped === 'object' ? scoped : ctx))
+    ctx.inject(['webServer'], (scoped) => registerRoutes(scoped !== null && typeof scoped === 'object' ? scoped : ctx))
   } else {
-    registerRoute(ctx)
+    registerRoutes(ctx)
   }
 
-  return { tools: [STATUS_TOOL_NAME] }
+  return { tools: [STATUS_TOOL_NAME, UPDATE_TOOL_NAME] }
 }

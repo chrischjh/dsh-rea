@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.0
+
+- `rea_status` is now a full self-check: it runs REA's own `rea mcp doctor`
+  (adapter startup, protocol, tool/prompt inventory, one real request) next to
+  `rea doctor`, reports skill-lock drift, and only reads healthy when every
+  fact is good.
+- New read-only `rea_update_check` tool: fetches the `latest` manifest from the
+  npm registry and judges it against the bundle's contract — `engines.node`
+  satisfiability across every Node release found on the machine, the vendored
+  skill's pin, and installed-vs-latest — with `compatible`, `incompatible`
+  (real blockers only) or `unknown` (registry unreachable, unevaluatable range)
+  verdicts and exact update/refresh commands.
+- Detail-page panel now has both buttons (self-check and update check) with
+  zh/en strings; routes `/rea/status` and `/rea/update-check` share one
+  guard/deadline implementation.
+- New `lib/range.js` npm-range evaluator (OR clauses, caret, tilde, partial
+  versions) with unknown-syntax fallthrough instead of invented verdicts.
+
 ## 0.1.0
 
 Initial release.
