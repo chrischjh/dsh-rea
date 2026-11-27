@@ -19,5 +19,5 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       # No dependencies: the bundle is dependency-free on purpose.
-      - run: node --test tests/
+      - run: node --test
       - run: npm pack --dry-run
