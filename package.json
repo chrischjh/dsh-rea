@@ -65,5 +65,8 @@
   "bugs": {
     "url": "https://github.com/chrischjh/dsh-rea/issues"
   },
-  "homepage": "https://github.com/chrischjh/dsh-rea#readme"
+  "homepage": "https://github.com/chrischjh/dsh-rea#readme",
+  "publishConfig": {
+    "access": "public"
+  }
 }
