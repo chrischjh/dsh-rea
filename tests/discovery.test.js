@@ -44,9 +44,10 @@ function reaInstall(root, version) {
   }
 }
 
-function inventory(files, versions, { env = {}, platform = 'darwin', home = '/Users/tester' } = {}) {
+function inventory(files, versions, { env = {}, platform = 'darwin', home = '/Users/tester', links = {} } = {}) {
+  const base = fakeFs(files)
   return new RuntimeInventory({
-    fs: fakeFs(files),
+    fs: { ...base, realpathSync: (path) => links[path] ?? base.realpathSync(path) },
     env: { PATH: '/opt/homebrew/bin:/usr/bin', HOME: home, ...env },
     platform,
     home,
@@ -141,4 +142,18 @@ test('resolves Windows install roots and executables', () => {
   assert.equal(found.length >= 1, true)
   assert.equal(found[0].supported, true)
   assert.match(found[0].path, /node\.exe$/)
+})
+
+test('finds a global install behind a symlinked node prefix', () => {
+  const resolvedPrefix = '/opt/homebrew/lib/nodejs/node-v26.13.1-darwin-arm64'
+  const files = {
+    '/opt/homebrew/bin/node': '',
+    ...reaInstall(`${resolvedPrefix}/lib/node_modules/rea-agents`, '7.0.0'),
+  }
+  const rea = inventory(files, { '/opt/homebrew/bin/node': '26.13.1' }, {
+    links: { '/opt/homebrew/bin/node': `${resolvedPrefix}/bin/node` },
+  }).reaInstall()
+  assert.equal(rea.version, '7.0.0')
+  assert.equal(rea.source, 'node prefix')
+  assert.match(rea.entry, /node-v26\.13\.1-darwin-arm64\/lib\/node_modules\/rea-agents\/scripts\/rea\.mjs$/)
 })

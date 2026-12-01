@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Fix discovery missing a global `rea-agents` install behind a symlinked Node
+  (Homebrew, fnm, volta): the launcher now resolves the real executable path
+  and derives the global module root from it, so an `npm install -g
+  rea-agents@7.0.0` next to a 6.10.1 npx cache is actually used.
+
 ## 0.3.0
 
 - Support REA 7.0.0: the vendored `reverse-engineer-anything` skill is re-synced
