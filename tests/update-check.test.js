@@ -21,7 +21,7 @@ function registry({ version = '6.11.0', engines = '^22.23.4 || ^24.22.1 || >=26.
 }
 
 test('reads the pinned release from skills.lock.json', () => {
-  assert.equal(pinnedSkillVersion(LOCK), '6.10.1')
+  assert.equal(pinnedSkillVersion(LOCK), '7.0.0')
   assert.equal(pinnedSkillVersion(join('nonexistent', 'lock.json')), undefined)
 })
 

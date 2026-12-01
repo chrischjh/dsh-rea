@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+
+- Support REA 7.0.0: the vendored `reverse-engineer-anything` skill is re-synced
+  byte-for-byte from `rea-agents@7.0.0` (5 of 9 files changed) and
+  `skills.lock.json` pins 7.0.0.
+- Catalog grows to 274 MCP tools (+11, none removed): `define_native_data_types`,
+  `inspect_deb_package`, `inspect_esp_nvs`, `inspect_firmware_vector_table`,
+  `inspect_labview_artifact`, `inspect_macho_function_starts`,
+  `inspect_oci_image_layout`, `inspect_pe_overlay`, `inspect_pe_unwind_ranges`,
+  `inspect_vsix_package`, `inspect_yara_matches`.
+- New optional external tools are documented: WABT via `REA_WABT_BIN_DIRECTORY`,
+  headless JADX MCP JAR 0.8.0 (was 0.7.1), YARA via `REA_YARA_COMMAND` or PATH,
+  Ghidra seed file via `REA_GHIDRA_SEED_FILE`; SQLite inspection needs Node
+  >=24.15 (`DatabaseSync.limits` is absent on Node 22).
+- Node support range is unchanged (`^22.23.4 || ^24.22.1 || >=26.12.1`) and the
+  launcher, the two platform rows and the stdio bridge need no change.
+
 ## 0.2.2
 
 - Fix cold-start composition dropping every row of the bundle (detail page then

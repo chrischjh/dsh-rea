@@ -16,7 +16,8 @@ software (Node, Java, Ghidra…).
 
 Scale, measured from the running 6.10.1 server:
 
-- **263 MCP tools**, 6 prompts, 204 CLI commands (`rea doctor --json` →
+- **263 MCP tools**, 6 prompts, 204 CLI commands (as of 6.10.1; 7.0.0 adds 11
+  tools → 274) (`rea doctor --json` →
   `identity.catalog.counts`; catalog digests are published per release).
 - `tools/list` alone is ~68 KB / ≈20 k tokens of schema, which is why the row
   keeps REA's default `full` catalog but exposes `REA_MCP_TOOL_FAMILIES`

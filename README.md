@@ -22,7 +22,7 @@ GitHub spec `github:chrischjh/dsh-rea`，或直接选择本地目录。安装会
 
 | Contribution | Row | Notes |
 |---|---|---|
-| `mcp__rea__*` tools (~263) | `dsh-rea-mcp` (macOS/Linux), `dsh-rea-mcp-windows` | full MCP catalog bridged through `@deepseek-ai/dsh-mcp-client`; each row is disabled on the other platform, so `serverName: rea` is claimed exactly once |
+| `mcp__rea__*` tools (~274) | `dsh-rea-mcp` (macOS/Linux), `dsh-rea-mcp-windows` | full MCP catalog bridged through `@deepseek-ai/dsh-mcp-client`; each row is disabled on the other platform, so `serverName: rea` is claimed exactly once |
 | `reverse-engineer-anything` skill | `dsh-rea` | vendored verbatim from `rea-agents@6.10.1`, pinned by `skills.lock.json` |
 | workflow prompt section | `dsh-rea` | "shipped artifact ⇒ skill + tools, not recall" |
 | `rea_status` tool | `dsh-rea` | self-check: skill + lock drift, bridged tools, launcher runtime plan, `rea doctor` providers, REA's own `rea mcp doctor` adapter check, duplicate registrations |

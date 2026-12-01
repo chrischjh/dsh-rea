@@ -1,6 +1,6 @@
 {
   "name": "@chrischjh/dsh-rea",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "REA (Reverse Engineer Anything) for DeepSeek Harness: the rea MCP server through a supported-Node launcher, the bundled reverse-engineer-anything skill, and a read-only readiness check.",
   "type": "module",
   "license": "MIT",

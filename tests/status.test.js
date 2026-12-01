@@ -9,7 +9,7 @@ const DOCTOR_FIXTURE = {
   environment_healthy: false,
   identity: {
     cli_package_version: '6.10.1',
-    catalog: { counts: { cli_commands: 204, mcp_tools: 263 } },
+    catalog: { counts: { cli_commands: 204, mcp_tools: 274 } },
     registrations: [{ client: 'dsh', config_path: '/Users/tester/.dsh/cordis.patch.yml', state: 'missing' }],
   },
   providerInspections: [
@@ -48,7 +48,7 @@ const ADAPTER_FIXTURE = {
   healthy: true,
   adapter: 'production-stdio',
   server: { name: 'rea', version: '6.10.1', protocol_version: '2025-11-25' },
-  inventory: { tools: { expected: 263, observed: 263, missing: [] }, prompts: { expected: 6, observed: 6 } },
+  inventory: { tools: { expected: 274, observed: 274, missing: [] }, prompts: { expected: 6, observed: 6 } },
   identity: { expected_catalog_digest: 'abc', observed_catalog_digest: 'abc' },
   checks: [{ name: 'initialize', ok: true, detail: 'rea@6.10.1' }, { name: 'request-flow', ok: true, detail: 'binary_session' }],
 }
@@ -63,10 +63,10 @@ test('reports healthy when the skill, the tools, a runtime and doctor agree', as
   assert.equal(report.healthy, true)
   assert.equal(report.mcp.registeredTools, 1)
   assert.equal(report.rea.version, '6.10.1')
-  assert.equal(report.doctor.catalog.mcpTools, 263)
+  assert.equal(report.doctor.catalog.mcpTools, 274)
   assert.equal(report.adapter.ok, true)
   assert.equal(report.adapter.healthy, true)
-  assert.equal(report.adapter.inventory.tools.observed, 263)
+  assert.equal(report.adapter.inventory.tools.observed, 274)
   assert.deepEqual(report.providers.ready, [])
   assert.equal(report.failure, undefined)
 })
@@ -91,7 +91,7 @@ test('reports a setup-owned registration as a collision', async () => {
 })
 
 test('an unhealthy adapter or drifted skill degrades the verdict with a fix', async () => {
-  const brokenAdapter = { ...ADAPTER_FIXTURE, healthy: false, checks: [{ name: 'inventory:tools', ok: false, detail: 'expected=263 observed=260' }] }
+  const brokenAdapter = { ...ADAPTER_FIXTURE, healthy: false, checks: [{ name: 'inventory:tools', ok: false, detail: 'expected=274 observed=260' }] }
   const exec = (_command, args, _options, callback) => callback(null, JSON.stringify(args.includes('mcp') ? brokenAdapter : DOCTOR_FIXTURE))
   const report = await collectStatus(fakeCtx(), {}, { inventory: fakeInventory(), conflicts: [], execFile: exec })
   assert.equal(report.healthy, false)
