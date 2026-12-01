@@ -1,3 +1,6 @@
 node_modules/
 *.tgz
 .DS_Store
+
+# Never commit registry credentials (token in .npmrc)
+.npmrc
