@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0
+
+- Support DSH 0.3.x: the declared requirement was `>=0.2.0-rc.2 <0.3.0`,
+  which rejects the running 0.3.0-rc.1 even though every surface this bundle
+  uses still works (tools, skill, prompt section, MCP row, detail section).
+  The range is now `>=0.2.0-rc.2 <0.4.0`; 0.2.x stays supported.
+- Support REA 7.1.0: skill re-synced byte-for-byte from `rea-agents@7.1.0`,
+  `skills.lock.json` pins 7.1.0, and the catalog grows to 285 MCP tools
+  (+11, none removed): `identify_native_toolchain`, `inspect_baml`,
+  `inspect_evtx_archive`, `inspect_firmware_architecture_candidates`,
+  `inspect_firmware_mmio`, `inspect_procedure_hardware_instructions`,
+  `inspect_uniffi_library`, `inventory_managed_features`,
+  `recover_protobuf_descriptors`, `sample_windows_process`,
+  `search_instructions`. No new external tools are required.
+
 ## 0.3.1
 
 - Fix discovery missing a global `rea-agents` install behind a symlinked Node
