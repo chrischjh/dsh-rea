@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+- Fix the Client half never loading on DSH 0.3: `client.js` registered itself
+  as `dsh-rea`, but the module system claims a client bundle by the boot graph
+  row id, which is the package name. The registration id is now
+  `@chrischjh/dsh-rea`, so the Plugins detail section appears again (the
+  previous symptom was "loaded without registering" and a silently missing
+  section).
+
 ## 0.4.0
 
 - Support DSH 0.3.x: the declared requirement was `>=0.2.0-rc.2 <0.3.0`,

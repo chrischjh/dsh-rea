@@ -9,7 +9,9 @@
 // Neither mutates the profile.
 
 window.__ModuleLoader__.load({
-  id: 'dsh-rea',
+  // The client module id MUST equal the boot graph row id (the package name);
+  // a short name leaves the bundle loaded but unclaimed.
+  id: '@chrischjh/dsh-rea',
   factory(require) {
     const React = require('react')
     const h = React.createElement
