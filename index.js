@@ -61,12 +61,22 @@ export function apply(ctx, rowConfig = {}) {
     )
   }
 
-  const tools = ctx.get('tools')
-  if (tools !== undefined && typeof tools.register === 'function') {
-    ctx.effect(() => tools.register(createStatusTool(ctx, config)), 'dsh-rea status tool')
-    ctx.effect(() => tools.register(createUpdateTool(ctx, config)), 'dsh-rea update-check tool')
+  // The tool registry also belongs to the preset composition, which can mount
+  // after bundle rows: reading it once at apply time lost the two tools on
+  // newer hosts. Inject it, and keep the direct read for hosts without inject.
+  const registerTools = (scoped) => {
+    const tools = scoped.get('tools')
+    if (tools === undefined || typeof tools.register !== 'function') {
+      log('ctx.tools is unavailable; the rea_status and rea_update_check tools were not registered')
+      return
+    }
+    scoped.effect(() => tools.register(createStatusTool(scoped, config)), 'dsh-rea status tool')
+    scoped.effect(() => tools.register(createUpdateTool(scoped, config)), 'dsh-rea update-check tool')
+  }
+  if (typeof ctx.inject === 'function') {
+    ctx.inject(['tools'], (scoped) => registerTools(scoped !== null && typeof scoped === 'object' ? scoped : ctx))
   } else {
-    log('ctx.tools is unavailable; the rea_status and rea_update_check tools were not registered')
+    registerTools(ctx)
   }
 
   // The web server belongs to the preset composition, which mounts after bundle
