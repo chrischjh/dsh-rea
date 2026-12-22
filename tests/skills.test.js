@@ -15,7 +15,7 @@ test('reads the vendored REA skill frontmatter', () => {
   assert.equal(skill.name, 'reverse-engineer-anything')
   assert.equal(typeof skill.description, 'string')
   assert.equal(skill.description.length > 40, true)
-  assert.equal(skill.upstreamVersion, '63')
+  assert.equal(skill.upstreamVersion, '64')
   assert.match(skill.body, /^# REA/m)
 })
 

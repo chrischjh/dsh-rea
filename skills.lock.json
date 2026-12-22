@@ -1,16 +1,17 @@
 {
   "package": "rea-agents",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "skill": "reverse-engineer-anything",
   "files": {
-    "SKILL.md": "b41ab179ff459f912833efc6cbfd9b1f1ba448fc162098ab1b516dd698fb74e7",
-    "references/android-applications.md": "986822805d66ef34a90bf31dcc8d5767e5580469d1e4bb4606141eb292c7127a",
-    "references/connection-and-recovery.md": "026bf9f3d388d6b143ea4daad5e50d195e85be6f887577ba3ee00a68581c67a2",
+    "SKILL.md": "22f2654a418088aad6503ef32f30374fcb4965601dd7e94bf997579e33f3c88c",
+    "references/android-applications.md": "faa7f9a4030e2398d3f0588acab7c9b32ae3d51c3f8c9c3a0df74b243530f4a7",
+    "references/connection-and-recovery.md": "177364ebaa937be7831f0755df89d55b4abb3d3f6e616faca919b3e67006f7d3",
     "references/desktop-build.md": "cebc42b6e07a55d6b66bf245f5910802a339f28476768f3e783fe4326c97a0e3",
-    "references/environments.md": "1be68bc9b15e5ace9b731a64125b64eb457ab0276c7961a41b6fa1240d179007",
-    "references/evidence-workflows.md": "ea6eaf1d11bb6d663503017aabc18e4c82b9f1f0277c35fc41ca63dda26ae602",
-    "references/javascript-applications.md": "2e264fbbb39030affa692553e603f6a28bee0cc822456ebfded836936615fb0c",
-    "references/native-and-artifacts.md": "f7c9590299aedf5c40210ebde3d04cada0c77b18eb93f13862f3545ff9fba5ab",
-    "references/runtime-observation.md": "b194179c7fc8d5128b6c77046190a21dbf8c003365e11ad540224f1ddab33a94"
+    "references/environments.md": "6743d75ca06653199b5e6263f9a3d6c7ffd5b4fd7f89b5c352b81f4c44cd3d17",
+    "references/evidence-workflows.md": "82dec771daffc7190795d6e06e643ef275d2ac80d707f109d7f3c2473918b75c",
+    "references/javascript-applications.md": "46e1ec451bb7d1a08c2d0607dd9d441914fcba540efe4ba8703c8e44f64811dd",
+    "references/native-and-artifacts.md": "c4632d98357da58ebc19bb748fe7e1578537fbb3fe8dc98daec24726eef7f5a8",
+    "references/runtime-observation.md": "f9a8638b02e7b59a446dd4d7849cb46989eccab027ec1753facd92c6c0dddae8",
+    "references/vb6-native-ocx.md": "d8d91338d4324d1a38b304c39f101473c894318c57b9a5699a0fe5436e34137b"
   }
 }

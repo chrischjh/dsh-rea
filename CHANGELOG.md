@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.3
+
+- Support REA 7.2.0: the vendored `reverse-engineer-anything` skill is re-synced
+  byte-for-byte from `rea-agents@7.2.0` (skill metadata 63 -> 64; 9 of 10 files
+  changed, plus a new `references/vb6-native-ocx.md`), and `skills.lock.json`
+  pins 7.2.0.
+- Catalog grows to 288 MCP tools (+3, none removed): `cluster_artifacts`,
+  `inspect_file_strings`, `inspect_python_wheel`.
+- External-tool notes: YARA-X (`yr`) is now accepted beside YARA, Wireshark 5.x
+  `tshark` is accepted, and JavaScript source recovery names Wakaru on Linux.
+  Node support range is unchanged and the launcher needs no change.
+
 ## 0.4.1
 
 - Fix the Client half never loading on DSH 0.3: `client.js` registered itself
