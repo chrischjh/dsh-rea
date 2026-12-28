@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4
+
+- Support DSH 0.4.x: `engines.dsh` widened from `<0.4.0` to `<0.5.0`.
+- Verified on **DSH 0.4.0-rc.1**: the bundle row is active, `rea_status` and all 288 `mcp__rea__*` tools register, and the skill is present in the catalog. The 0.4 upgrade guides reach no surface this bundle uses; `presentCall` is still accepted. `ctx.connection.requestRejection` is gone in 0.4, so the detail routes rely on DSH's own webserver authentication — an anonymous POST to `/rea/status` returns 401.
+- Upstream `rea-agents` stays at 7.2.0; no skill or catalog change.
+
 ## 0.4.3
 
 - Support REA 7.2.0: the vendored `reverse-engineer-anything` skill is re-synced
